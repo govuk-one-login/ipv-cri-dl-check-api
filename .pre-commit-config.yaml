@@ -1,0 +1,37 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-added-large-files
+        exclude: package-lock.json
+      - id: check-case-conflict
+      - id: detect-private-key
+      - id: trailing-whitespace
+
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
+
+  - repo: local
+    hooks:
+      - id: prettier
+        name: Prettier
+        language: system
+        pass_filenames: false
+        entry: npm run format:check
+
+      - id: eslint
+        name: ESLint
+        language: system
+        files: .[jt]sx?$
+        pass_filenames: false
+        entry: npm run lint
+
+      - id: unit-tests
+        name: Unit tests
+        language: system
+        files: .[jt]sx?$
+        pass_filenames: false
+        entry: npm test
