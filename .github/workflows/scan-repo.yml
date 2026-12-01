@@ -31,7 +31,7 @@ jobs:
       - name: Run SonarCloud scan
         uses: govuk-one-login/github-actions/code-quality/sonarcloud@b5f4f92a0692bf297b08c43745e545e45631f0ee
         with:
-          sonar-token: ${{ secrets.SONAR_TOKEN }}
+          sonar-token: ${{ secrets.SONAR_PROJECT_SCANNING_KEY }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           coverage-artifact: ${{ needs.coverage.outputs.coverage-artifact || 'coverage' }}
           coverage-run-id: ${{ github.event_name != 'pull_request' && github.run_id || null }}
