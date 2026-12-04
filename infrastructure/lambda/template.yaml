@@ -1,0 +1,42 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Transform: AWS::Serverless-2016-10-31
+
+Description: Digital Identity IPV CRI DL Check API
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - localdev
+
+  VpcStackName:
+    Type: String
+    Default: spoke-vpc
+    Description: Name of the VPC CloudFormation stack
+
+Resources:
+  EnvironmentParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub "/${AWS::StackName}/Environment"
+      Type: String
+      Value: !Ref Environment
+
+  VpcStackNameParameter:
+    Type: AWS::SSM::Parameter
+    Properties:
+      Name: !Sub "/${AWS::StackName}/VpcStackName"
+      Type: String
+      Value: !Ref VpcStackName
+
+Outputs:
+  Environment:
+    Description: Deployment environment
+    Value: !Ref Environment
+
+  VpcStackName:
+    Description: VPC stack name
+    Value: !Ref VpcStackName

@@ -1,0 +1,89 @@
+name: Deploy preview
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      stack-name:
+        description: The deployed stack name
+        value: ${{ jobs.deploy.outputs.stack-name }}
+      stack-outputs:
+        description: The deployed stack outputs
+        value: ${{ jobs.deploy.outputs.stack-outputs }}
+      aws-region:
+        description: The AWS region
+        value: ${{ jobs.deploy.outputs.aws-region }}
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build SAM app
+    runs-on: ubuntu-latest
+
+    permissions:
+      id-token: write
+      contents: read
+
+    environment:
+      name: development
+
+    outputs:
+      cache-key: ${{ steps.build.outputs.cache-key }}
+      cache-restore-keys: ${{ steps.build.outputs.cache-restore-keys }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build SAM application
+        id: build
+        uses: govuk-one-login/github-actions/sam/build-application@b5f4f92a0692bf297b08c43745e545e45631f0ee
+        with:
+          template: infrastructure/lambda/template.yaml
+          cache-name: dl-check-api
+          aws-role-arn: ${{ vars.DEPLOYMENT_ROLE_ARN }}
+
+  deploy:
+    name: Deploy stack
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 15
+
+    permissions:
+      id-token: write
+      contents: read
+
+    concurrency:
+      group: deploy-development-${{ github.head_ref || github.ref_name }}
+
+    environment:
+      name: development
+      url: ${{ steps.deploy.outputs.stack-url }}
+
+    outputs:
+      aws-region: ${{ steps.deploy.outputs.aws-region }}
+      stack-name: ${{ steps.deploy.outputs.stack-name }}
+      stack-outputs: ${{ steps.deploy.outputs.stack-outputs }}
+
+    steps:
+      - name: Deploy SAM stack
+        id: deploy
+        uses: govuk-one-login/github-actions/sam/deploy-stack@b5f4f92a0692bf297b08c43745e545e45631f0ee
+        with:
+          sam-deployment-bucket: ${{ vars.DEPLOYMENT_ARTIFACTS_BUCKET }}
+          aws-role-arn: ${{ vars.DEPLOYMENT_ROLE_ARN }}
+          stack-name-prefix: preview
+          stack-name-length-limit: "20"
+          cache-key: ${{ needs.build.outputs.cache-key }}
+          cache-restore-keys: ${{ needs.build.outputs.cache-restore-keys }}
+          s3-prefix: preview
+          pull-repository: true
+          tags: |
+            cri:component=ipv-cri-dl-check-api
+            cri:stack-type=preview
+            cri:application=Orange
+            cri:deployment-source=github-actions
+          parameters: |
+            Environment=dev
+            VpcStackName=spoke-vpc
