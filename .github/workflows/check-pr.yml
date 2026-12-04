@@ -22,3 +22,10 @@ jobs:
     uses: ./.github/workflows/run-unit-tests.yml
     with:
       coverage-report: true
+
+  deploy:
+    name: Preview deployment
+    uses: ./.github/workflows/deploy-branch.yml
+    permissions:
+      id-token: write
+      contents: read
