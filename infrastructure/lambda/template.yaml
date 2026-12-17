@@ -32,6 +32,42 @@ Resources:
       Type: String
       Value: !Ref VpcStackName
 
+  PrivateDrivingLicenceCheckApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Description: Private Driving Licence Check CRI API
+      TracingEnabled: true
+      Name: !Sub ${AWS::StackName}-private
+      StageName: !Ref Environment
+      AlwaysDeploy: true
+      DefinitionBody:
+        openapi: 3.0.1
+        paths: # workaround to get sam validate to work
+          /never-created:
+            options: { }
+        Fn::Transform:
+          Name: AWS::Include
+          Parameters:
+            Location: private-api.yaml
+      OpenApiVersion: 3.0.1
+      EndpointConfiguration:
+        Type: !If [ IsLocalDevEnvironment, REGIONAL, PRIVATE ]
+      Auth:
+        ResourcePolicy:
+          CustomStatements:
+            - Effect: Allow
+              Resource: execute-api:/*
+              Action: execute-api:Invoke
+              Principal: "*"
+            - !If
+              - IsLocalDevEnvironment
+              - !Ref AWS::NoValue
+              - Effect: Deny
+                Resource: execute-api:/*
+                Action: execute-api:Invoke
+                Principal: "*"
+
+
 Outputs:
   Environment:
     Description: Deployment environment
