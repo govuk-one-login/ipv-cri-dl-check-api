@@ -1,7 +1,7 @@
 openapi: 3.0.4
 info:
   title: Driving Licence Check API
-  description: This OpenAPI spec is a work in progress. This version updated on 2026-10-20.
+  description: This version was updated on 2026-10-20.
   version: 0.0.3
 paths:
   /match:
@@ -74,8 +74,17 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+      x-amazon-apigateway-integration:
+        type: "aws_proxy"
+        httpMethod: "POST"
+        uri:
+          Fn::Sub:
+            - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FunctionName}:live/invocations
+            - FunctionName:
+                Ref: DriverMatchFunction
         default:
           description: No default
+
   /image:
     post:
       summary: Retrieves the image for a given driving licence number
@@ -147,8 +156,17 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+      x-amazon-apigateway-integration:
+        type: "aws_proxy"
+        httpMethod: "POST"
+        uri:
+          Fn::Sub:
+            - arn:${AWS::Partition}:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/arn:${AWS::Partition}:lambda:${AWS::Region}:${AWS::AccountId}:function:${FunctionName}:live/invocations
+            - FunctionName:
+                Ref: DriverImageFunction
         default:
           description: No default
+
 components:
   schemas:
     MatchInput:
