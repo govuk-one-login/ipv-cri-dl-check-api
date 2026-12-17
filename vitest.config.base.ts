@@ -4,6 +4,7 @@ export default defineConfig({
   test: {
     clearMocks: true,
     include: ["tests/**/*.test.ts"],
+    exclude: ["tests/integration/**"],
     coverage: {
       provider: "v8",
       include: ["src/**/*"],

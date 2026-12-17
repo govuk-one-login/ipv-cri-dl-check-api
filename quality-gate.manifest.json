@@ -1,0 +1,35 @@
+{
+  "$schema": "https://raw.githubusercontent.com/govuk-one-login/quality-gates/refs/tags/v0.19.0/schemas/schema.json",
+  "services": [
+    {
+      "product": "ipv-cri-dl-check-api",
+      "component": "api",
+      "promotionType": "securePipelines",
+      "automated": [
+        {
+          "checks": [
+            {
+              "name": "code style and linting"
+            }
+          ],
+          "provider": "GitHub",
+          "phase": "pre-merge",
+          "file": ".github/workflows/check-pr.yml",
+          "path": "$.jobs.pre-commit"
+        },
+        {
+          "checks": [
+            {
+              "name": "unit",
+              "purpose": ["regression"]
+            }
+          ],
+          "provider": "GitHub",
+          "phase": "pre-merge",
+          "file": ".github/workflows/check-pr.yml",
+          "path": "$.jobs.unit-tests"
+        }
+      ]
+    }
+  ]
+}
