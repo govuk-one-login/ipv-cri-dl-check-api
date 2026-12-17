@@ -54,14 +54,14 @@ Resources:
         openapi: 3.0.1
         paths: # workaround to get sam validate to work
           /never-created:
-            options: { }
+            options: {}
         Fn::Transform:
           Name: AWS::Include
           Parameters:
             Location: private-api.yaml
       OpenApiVersion: 3.0.1
       EndpointConfiguration:
-        Type: !If [ IsLocalDevEnvironment, REGIONAL, PRIVATE ]
+        Type: !If [IsLocalDevEnvironment, REGIONAL, PRIVATE]
       Auth:
         ResourcePolicy:
           CustomStatements:

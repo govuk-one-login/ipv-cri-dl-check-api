@@ -9,67 +9,67 @@ paths:
       summary: Match details for a given driving licence with the relevant authoritative source
       operationId: match
       parameters:
-        - $ref: '#/components/parameters/Calling-Service-Header'
-        - $ref: '#/components/parameters/Third-Party-Behaviour-Header'
-        - $ref: '#/components/parameters/GOVUK-Signin-Journey-Id-Header'
+        - $ref: "#/components/parameters/Calling-Service-Header"
+        - $ref: "#/components/parameters/Third-Party-Behaviour-Header"
+        - $ref: "#/components/parameters/GOVUK-Signin-Journey-Id-Header"
       requestBody:
         description: Data from the physical driving licence
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/MatchInput'
+              $ref: "#/components/schemas/MatchInput"
       responses:
-        '200':
+        "200":
           description: Successful operation
           headers:
             Request-Id:
-              $ref: '#/components/headers/Request-Id'
+              $ref: "#/components/headers/Request-Id"
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/MatchResponse'
-        '400':
+                $ref: "#/components/schemas/MatchResponse"
+        "400":
           description: Bad request
           headers:
             Request-Id:
-              $ref: '#/components/headers/Request-Id'
+              $ref: "#/components/headers/Request-Id"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        '422':
+        "422":
           description: Input validation failed
           headers:
             Request-Id:
-              $ref: '#/components/headers/Request-Id'
+              $ref: "#/components/headers/Request-Id"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        '502':
+        "502":
           description: Unexpected error returned by third-party
           headers:
             Request-Id:
-              $ref: '#/components/headers/Request-Id'
+              $ref: "#/components/headers/Request-Id"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        '504':
+        "504":
           description: Third-party timeout
           headers:
             Request-Id:
-              $ref: '#/components/headers/Request-Id'
+              $ref: "#/components/headers/Request-Id"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        '500':
+        "500":
           description: Internal server error
           headers:
             Request-Id:
-              $ref: '#/components/headers/Request-Id'
+              $ref: "#/components/headers/Request-Id"
           content:
             application/json:
               schema:
@@ -95,13 +95,13 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/ImageInput'
+              $ref: "#/components/schemas/ImageInput"
       responses:
-        '200':
+        "200":
           description: Successful operation
           headers:
             Request-Id:
-              $ref: '#/components/headers/Request-Id'
+              $ref: "#/components/headers/Request-Id"
           content:
             image/jpeg:
               schema:
@@ -111,47 +111,47 @@ paths:
               schema:
                 type: string
                 format: binary
-        '400':
+        "400":
           description: Bad request
           headers:
             Request-Id:
-              $ref: '#/components/headers/Request-Id'
+              $ref: "#/components/headers/Request-Id"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        '422':
+        "422":
           description: Input validation failed
           headers:
             Request-Id:
-              $ref: '#/components/headers/Request-Id'
+              $ref: "#/components/headers/Request-Id"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        '502':
+        "502":
           description: Unexpected error returned by third-party
           headers:
             Request-Id:
-              $ref: '#/components/headers/Request-Id'
+              $ref: "#/components/headers/Request-Id"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        '504':
+        "504":
           description: Third-party timeout
           headers:
             Request-Id:
-              $ref: '#/components/headers/Request-Id'
+              $ref: "#/components/headers/Request-Id"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-        '500':
+        "500":
           description: Internal server error
           headers:
             Request-Id:
-              $ref: '#/components/headers/Request-Id'
+              $ref: "#/components/headers/Request-Id"
           content:
             application/json:
               schema:
@@ -209,7 +209,7 @@ components:
         postcode:
           type: string
           # any particular format? space or no space?
-          pattern: '^[A-Z]{0,2}[0-9]{0,2}[A-Z]{0,1} [0-9][A-Z]{2}$'
+          pattern: "^[A-Z]{0,2}[0-9]{0,2}[A-Z]{0,1} [0-9][A-Z]{2}$"
           example: EH1 9GP
       required:
         - userSurname
@@ -240,7 +240,7 @@ components:
             - DVA
         licenceNumber:
           type: string
-          pattern: '^[A-Z0-9]+$'
+          pattern: "^[A-Z0-9]+$"
           example: MORGA753116SM9IJ
       required:
         - issuingAuthority
