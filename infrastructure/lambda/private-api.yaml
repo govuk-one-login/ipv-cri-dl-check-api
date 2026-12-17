@@ -1,0 +1,273 @@
+openapi: 3.0.4
+info:
+  title: Driving Licence Check API
+  description: This OpenAPI spec is a work in progress. This version updated on 2026-10-20.
+  version: 0.0.3
+paths:
+  /match:
+    post:
+      summary: Match details for a given driving licence with the relevant authoritative source
+      operationId: match
+      parameters:
+        - $ref: '#/components/parameters/Calling-Service-Header'
+        - $ref: '#/components/parameters/Third-Party-Behaviour-Header'
+        - $ref: '#/components/parameters/GOVUK-Signin-Journey-Id-Header'
+      requestBody:
+        description: Data from the physical driving licence
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MatchInput'
+      responses:
+        '200':
+          description: Successful operation
+          headers:
+            Request-Id:
+              $ref: '#/components/headers/Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MatchResponse'
+        '400':
+          description: Bad request
+          headers:
+            Request-Id:
+              $ref: '#/components/headers/Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        '422':
+          description: Input validation failed
+          headers:
+            Request-Id:
+              $ref: '#/components/headers/Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        '502':
+          description: Unexpected error returned by third-party
+          headers:
+            Request-Id:
+              $ref: '#/components/headers/Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        '504':
+          description: Third-party timeout
+          headers:
+            Request-Id:
+              $ref: '#/components/headers/Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        '500':
+          description: Internal server error
+          headers:
+            Request-Id:
+              $ref: '#/components/headers/Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        default:
+          description: No default
+  /image:
+    post:
+      summary: Retrieves the image for a given driving licence number
+      operationId: image
+      requestBody:
+        description: Identifying driving licence information
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ImageInput'
+      responses:
+        '200':
+          description: Successful operation
+          headers:
+            Request-Id:
+              $ref: '#/components/headers/Request-Id'
+          content:
+            image/jpeg:
+              schema:
+                type: string
+                format: binary
+            image/png:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Bad request
+          headers:
+            Request-Id:
+              $ref: '#/components/headers/Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        '422':
+          description: Input validation failed
+          headers:
+            Request-Id:
+              $ref: '#/components/headers/Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        '502':
+          description: Unexpected error returned by third-party
+          headers:
+            Request-Id:
+              $ref: '#/components/headers/Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        '504':
+          description: Third-party timeout
+          headers:
+            Request-Id:
+              $ref: '#/components/headers/Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        '500':
+          description: Internal server error
+          headers:
+            Request-Id:
+              $ref: '#/components/headers/Request-Id'
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        default:
+          description: No default
+components:
+  schemas:
+    MatchInput:
+      description: Required fields for validating driving licence data with the issuer
+      type: object
+      properties:
+        userSurname:
+          type: string
+          example: MORGAN
+        userForenames:
+          type: array
+          items:
+            type: string
+          example:
+            - SARAH
+            - MEREDYTH
+        userDateOfBirth:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+          example: 1976-03-11
+        validFrom:
+          type: string
+          # todo: validate date format
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+          example: 2021-12-06
+        issuingAuthority:
+          type: string
+          enum:
+            - DVLA
+            - DVA
+        validUntil:
+          type: string
+          pattern: '^\d{4}-\d{2}-\d{2}$'
+          example: 2021-12-05
+        licenceNumber:
+          type: string
+          description: The driving licence number. For a DVLA licence, this should include the 2-digit issue number as a suffix, and be 18 characters in length. For DVA, this should be an 8-character integer.
+          pattern: '^(?:\d{8}|(?=.{18}$)[A-Za-z]{1,5}9{0,4}\d(?:[05][1-9]|[16][0-2])(?:[0][1-9]|[12]\d|3[01])\d(?:99|[A-Za-z][A-Za-z9])(?![IOQYZioqyz01_])\w[A-Za-z]{2}\d{2})$'
+          example: MORGA753116SM9IJ86 # or DVA style, 12345678
+        postcode:
+          type: string
+          # any particular format? space or no space?
+          pattern: '^[A-Z]{0,2}[0-9]{0,2}[A-Z]{0,1} [0-9][A-Z]{2}$'
+          example: EH1 9GP
+      required:
+        - userSurname
+        - userForenames
+        - userDateOfBirth
+        - validFrom
+        - issuingAuthority
+        - validUntil
+        - licenceNumber
+        - postcode
+    MatchResponse:
+      description: Response from the match API. Indicates whether the given details match a known driving licence.
+      type: object
+      properties:
+        result:
+          type: string
+          enum:
+            - valid
+            - invalid
+    ImageInput:
+      description: Required fields for retrieving an image from the driving licence issuer
+      type: object
+      properties:
+        issuingAuthority:
+          type: string
+          enum:
+            - DVLA
+            - DVA
+        licenceNumber:
+          type: string
+          pattern: '^[A-Z0-9]+$'
+          example: MORGA753116SM9IJ
+      required:
+        - issuingAuthority
+        - licenceNumber
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+      required:
+        - code
+        - message
+  parameters:
+    Calling-Service-Header:
+      in: header
+      name: Calling-Service
+      description: Enum indicating where the request is coming from
+      required: true
+      schema:
+        type: string
+        enum:
+          - DCMAW-v1
+          - DCMAW-v2
+          - DL-CRI
+    Third-Party-Behaviour-Header:
+      in: header
+      name: Third-Party-Behaviour
+      description: Enum indicating whether to use a stub or the real third-party. Only the third party is allowed in production.
+      required: true
+      schema:
+        type: string
+        enum:
+          - third-party
+          - stub
+    GOVUK-Signin-Journey-Id-Header:
+      in: header
+      name: GOVUK-Signin-Journey-Id
+      description: The ID for the current user journey
+      required: true
+      schema:
+        type: string
+  headers:
+    Request-Id:
+      description: The request ID, generated by the DL Check API. It may be wholly or partially derived from the third party request / correlation ID if available.
+      schema:
+        type: string
