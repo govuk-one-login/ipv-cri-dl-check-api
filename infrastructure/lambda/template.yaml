@@ -17,6 +17,16 @@ Parameters:
     Default: spoke-vpc
     Description: Name of the VPC CloudFormation stack
 
+Conditions:
+  IsLocalDevEnvironment: !Equals [!Ref Environment, localdev]
+
+Globals:
+  Function:
+    Timeout: 30
+    CodeUri: ../..
+    Runtime: nodejs24.x
+    AutoPublishAlias: live
+
 Resources:
   EnvironmentParameter:
     Type: AWS::SSM::Parameter
@@ -67,6 +77,69 @@ Resources:
                 Action: execute-api:Invoke
                 Principal: "*"
 
+  DriverMatchFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/lambdas/match/driver-match-handler.ts
+        Format: esm
+        Target: es2022
+        Sourcemap: true
+        OutExtension:
+          - .js=.mjs
+        Banner:
+          - js=import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+    Properties:
+      Handler: driver-match-handler.handler
+
+  DriverMatchFunctionPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref DriverMatchFunction.Alias
+      Principal: apigateway.amazonaws.com
+      SourceAccount: !Sub "${AWS::AccountId}"
+      SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${PrivateDrivingLicenceCheckApi}/*/*/*"
+
+  DriverMatchFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}/DriverMatchFunction
+      RetentionInDays: 365
+
+  DriverImageFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/lambdas/image/driver-image-handler.ts
+        Format: esm
+        Target: es2022
+        Sourcemap: true
+        OutExtension:
+          - .js=.mjs
+        Banner:
+          - js=import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+    Properties:
+      Handler: driver-image-handler.handler
+
+  DriverImageFunctionPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref DriverImageFunction.Alias
+      Principal: apigateway.amazonaws.com
+      SourceAccount: !Sub "${AWS::AccountId}"
+      SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${PrivateDrivingLicenceCheckApi}/*/*/*"
+
+  DriverImageFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}/DriverImageFunction
+      RetentionInDays: 365
 
 Outputs:
   Environment:
