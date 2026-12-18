@@ -17,6 +17,16 @@ Parameters:
     Default: spoke-vpc
     Description: Name of the VPC CloudFormation stack
 
+Conditions:
+  IsLocalDevEnvironment: !Equals [!Ref Environment, localdev]
+
+Globals:
+  Function:
+    Timeout: 30
+    CodeUri: ../..
+    Runtime: nodejs24.x
+    AutoPublishAlias: live
+
 Resources:
   EnvironmentParameter:
     Type: AWS::SSM::Parameter
@@ -31,6 +41,109 @@ Resources:
       Name: !Sub "/${AWS::StackName}/VpcStackName"
       Type: String
       Value: !Ref VpcStackName
+
+  PrivateDrivingLicenceCheckApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Description: Private Driving Licence Check CRI API
+      TracingEnabled: true
+      Name: !Sub ${AWS::StackName}-private
+      StageName: !Ref Environment
+      AlwaysDeploy: true
+      DefinitionBody:
+        openapi: 3.0.1
+        paths: # workaround to get sam validate to work
+          /never-created:
+            options: {}
+        Fn::Transform:
+          Name: AWS::Include
+          Parameters:
+            Location: private-api.yaml
+      OpenApiVersion: 3.0.1
+      EndpointConfiguration:
+        Type: !If [IsLocalDevEnvironment, REGIONAL, PRIVATE]
+      Auth:
+        ResourcePolicy:
+          CustomStatements:
+            - Effect: Allow
+              Resource: execute-api:/*
+              Action: execute-api:Invoke
+              Principal: "*"
+            - !If
+              - IsLocalDevEnvironment
+              - !Ref AWS::NoValue
+              - Effect: Deny
+                Resource: execute-api:/*
+                Action: execute-api:Invoke
+                Principal: "*"
+                Condition:
+                  StringNotEquals:
+                    aws:SourceVpce:
+                      - !ImportValue spoke-vpc-ExecuteApiGatewayEndpointId
+
+  DriverMatchFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/lambdas/match/driver-match-handler.ts
+        Format: esm
+        Target: es2022
+        Sourcemap: true
+        OutExtension:
+          - .js=.mjs
+        Banner:
+          - js=import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+    Properties:
+      Handler: driver-match-handler.handler
+
+  DriverMatchFunctionPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref DriverMatchFunction.Alias
+      Principal: apigateway.amazonaws.com
+      SourceAccount: !Sub "${AWS::AccountId}"
+      SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${PrivateDrivingLicenceCheckApi}/*/*/*"
+
+  DriverMatchFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}/DriverMatchFunction
+      RetentionInDays: 365
+
+  DriverImageFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      BuildMethod: esbuild
+      BuildProperties:
+        EntryPoints:
+          - src/lambdas/image/driver-image-handler.ts
+        Format: esm
+        Target: es2022
+        Sourcemap: true
+        OutExtension:
+          - .js=.mjs
+        Banner:
+          - js=import { createRequire } from 'module'; const require = createRequire(import.meta.url);
+    Properties:
+      Handler: driver-image-handler.handler
+
+  DriverImageFunctionPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Ref DriverImageFunction.Alias
+      Principal: apigateway.amazonaws.com
+      SourceAccount: !Sub "${AWS::AccountId}"
+      SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${PrivateDrivingLicenceCheckApi}/*/*/*"
+
+  DriverImageFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/${AWS::StackName}/DriverImageFunction
+      RetentionInDays: 365
 
 Outputs:
   Environment:
