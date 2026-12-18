@@ -76,6 +76,10 @@ Resources:
                 Resource: execute-api:/*
                 Action: execute-api:Invoke
                 Principal: "*"
+                Condition:
+                  StringNotEquals:
+                    aws:SourceVpce:
+                      - !ImportValue spoke-vpc-ExecuteApiGatewayEndpointId
 
   DriverMatchFunction:
     Type: AWS::Serverless::Function
