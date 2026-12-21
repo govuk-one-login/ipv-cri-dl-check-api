@@ -28,6 +28,19 @@
           "phase": "pre-merge",
           "file": ".github/workflows/check-pr.yml",
           "path": "$.jobs.unit-tests"
+        },
+        {
+          "checks": [
+            {
+              "name": "integration",
+              "scope": "component",
+              "purpose": ["regression"]
+            }
+          ],
+          "provider": "GitHub",
+          "phase": "pre-merge",
+          "file": ".github/workflows/check-pr.yml",
+          "path": "$.jobs.integration-tests"
         }
       ]
     }

@@ -47,6 +47,5 @@ jobs:
 
       - name: Run integration tests
         env:
-          AWS_REGION: ${{ inputs.aws-region }}
-          STACK_NAME: ${{ inputs.stack-name }}
+          DL_CHECK_API_BASE_URL: https://${{ fromJson(inputs.stack-outputs).DrivingLicenceCheckApiId }}.execute-api.${{ inputs.aws-region }}.amazonaws.com/premerge
         run: npm run integration

@@ -1,23 +1,20 @@
 import { describe, expect, it } from "vitest";
 
-const endpoints = [
-  {
-    name: "First DL Check endpoint",
-    url: process.env.DL_CHECK_ENDPOINT_1_URL,
-  },
-  {
-    name: "Second DL Check endpoint",
-    url: process.env.DL_CHECK_ENDPOINT_2_URL,
-  },
-];
+const apiBaseUrl = process.env.DL_CHECK_API_BASE_URL;
 
 describe("DL Check API integration tests", () => {
-  it.each(endpoints)("$name should return HTTP 501", async ({ url }) => {
-    if (!url) {
-      throw new Error("DL Check endpoint URL is not configured");
+  it.each(["/match", "/image"])("POST %s should return HTTP 501", async (path) => {
+    if (!apiBaseUrl) {
+      throw new Error("DL_CHECK_API_BASE_URL is not configured");
     }
 
-    const response = await fetch(url);
+    const response = await fetch(`${apiBaseUrl}${path}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({}),
+    });
 
     expect(response.status).toBe(501);
   });

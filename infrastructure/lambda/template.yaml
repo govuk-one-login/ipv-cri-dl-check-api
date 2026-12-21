@@ -11,6 +11,7 @@ Parameters:
     AllowedValues:
       - dev
       - localdev
+      - premerge
 
   VpcStackName:
     Type: String
@@ -18,7 +19,9 @@ Parameters:
     Description: Name of the VPC CloudFormation stack
 
 Conditions:
-  IsLocalDevEnvironment: !Equals [!Ref Environment, localdev]
+  IsPublicApiEnvironment: !Or
+    - !Equals [!Ref Environment, localdev]
+    - !Equals [!Ref Environment, premerge]
 
 Globals:
   Function:
@@ -61,7 +64,7 @@ Resources:
             Location: private-api.yaml
       OpenApiVersion: 3.0.1
       EndpointConfiguration:
-        Type: !If [IsLocalDevEnvironment, REGIONAL, PRIVATE]
+        Type: !If [IsPublicApiEnvironment, REGIONAL, PRIVATE]
       Auth:
         ResourcePolicy:
           CustomStatements:
@@ -70,7 +73,7 @@ Resources:
               Action: execute-api:Invoke
               Principal: "*"
             - !If
-              - IsLocalDevEnvironment
+              - IsPublicApiEnvironment
               - !Ref AWS::NoValue
               - Effect: Deny
                 Resource: execute-api:/*
@@ -153,3 +156,7 @@ Outputs:
   VpcStackName:
     Description: VPC stack name
     Value: !Ref VpcStackName
+
+  DrivingLicenceCheckApiId:
+    Description: Deployed Driving Licence Check API Gateway ID
+    Value: !Ref PrivateDrivingLicenceCheckApi
