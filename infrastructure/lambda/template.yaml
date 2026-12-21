@@ -11,7 +11,6 @@ Parameters:
     AllowedValues:
       - dev
       - localdev
-      - premerge
 
   VpcStackName:
     Type: String
@@ -19,9 +18,7 @@ Parameters:
     Description: Name of the VPC CloudFormation stack
 
 Conditions:
-  IsPublicApiEnvironment: !Or
-    - !Equals [!Ref Environment, localdev]
-    - !Equals [!Ref Environment, premerge]
+  IsLocalDevEnvironment: !Equals [!Ref Environment, localdev]
 
 Globals:
   Function:
@@ -64,7 +61,7 @@ Resources:
             Location: private-api.yaml
       OpenApiVersion: 3.0.1
       EndpointConfiguration:
-        Type: !If [IsPublicApiEnvironment, REGIONAL, PRIVATE]
+        Type: !If [IsLocalDevEnvironment, REGIONAL, PRIVATE]
       Auth:
         ResourcePolicy:
           CustomStatements:
@@ -73,7 +70,7 @@ Resources:
               Action: execute-api:Invoke
               Principal: "*"
             - !If
-              - IsPublicApiEnvironment
+              - IsLocalDevEnvironment
               - !Ref AWS::NoValue
               - Effect: Deny
                 Resource: execute-api:/*
