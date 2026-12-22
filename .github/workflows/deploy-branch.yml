@@ -85,5 +85,5 @@ jobs:
             cri:application=Orange
             cri:deployment-source=github-actions
           parameters: |
-            Environment=dev
+            Environment=localdev
             VpcStackName=spoke-vpc

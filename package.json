@@ -4,8 +4,9 @@
   "description": "",
   "scripts": {
     "test": "npm run unit --",
-    "unit": "vitest run",
-    "test:coverage": "vitest run --coverage",
+    "unit": "vitest run --config vitest.config.base.ts",
+    "integration": "vitest run --config vitest.config.integration.ts",
+    "test:coverage": "vitest run --config vitest.config.base.ts --coverage",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint .",
