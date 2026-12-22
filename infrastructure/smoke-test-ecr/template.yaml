@@ -1,0 +1,45 @@
+AWSTemplateFormatVersion: "2010-09-09"
+
+Description: DL Check API smoke-test Docker image repository
+
+Resources:
+  SmokeTestImageRepository:
+    Type: AWS::ECR::Repository
+    Properties:
+      RepositoryName: dl-check-api-smoke-tests
+
+      ImageScanningConfiguration:
+        ScanOnPush: true
+
+      EncryptionConfiguration:
+        EncryptionType: KMS
+
+      ImageTagMutability: MUTABLE
+
+      LifecyclePolicy:
+        LifecyclePolicyText: |
+          {
+            "rules": [
+              {
+                "rulePriority": 1,
+                "description": "Retain the latest 10 images",
+                "selection": {
+                  "tagStatus": "any",
+                  "countType": "imageCountMoreThan",
+                  "countNumber": 10
+                },
+                "action": {
+                  "type": "expire"
+                }
+              }
+            ]
+          }
+
+Outputs:
+  SmokeTestImageRepositoryName:
+    Description: ECR repository name
+    Value: !Ref SmokeTestImageRepository
+
+  SmokeTestImageRepositoryUri:
+    Description: ECR repository URI
+    Value: !GetAtt SmokeTestImageRepository.RepositoryUri
