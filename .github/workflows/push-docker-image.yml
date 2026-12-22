@@ -2,6 +2,7 @@ name: Push DL Check smoke-test image
 
 on:
   workflow_dispatch:
+  pull_request:
   push:
     branches: [main]
 
@@ -10,8 +11,32 @@ permissions:
   contents: read
 
 jobs:
+  build-image:
+    name: Validate Docker image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            -t dl-check-smoke-tests:test \
+            -f test-image/Dockerfile \
+            test-image
+
+      - name: Verify required configuration
+        run: |
+          if docker run --rm dl-check-smoke-tests:test; then
+            echo "Expected the container to fail without DL_CHECK_API_BASE_URL"
+            exit 1
+          fi
+
   push-image:
     name: Push smoke-test image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: build-image
     runs-on: ubuntu-latest
     environment: development
 
