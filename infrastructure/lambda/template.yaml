@@ -153,3 +153,7 @@ Outputs:
   VpcStackName:
     Description: VPC stack name
     Value: !Ref VpcStackName
+
+  DrivingLicenceCheckApiId:
+    Description: Deployed Driving Licence Check API Gateway ID
+    Value: !Ref PrivateDrivingLicenceCheckApi
