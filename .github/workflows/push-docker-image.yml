@@ -1,4 +1,4 @@
-name: Push DL Check smoke-test image
+name: Validate DL Check smoke-test image
 
 on:
   workflow_dispatch:
@@ -7,7 +7,6 @@ on:
     branches: [main]
 
 permissions:
-  id-token: write
   contents: read
 
 jobs:
@@ -32,24 +31,3 @@ jobs:
             echo "Expected the container to fail without DL_CHECK_API_BASE_URL"
             exit 1
           fi
-
-  push-image:
-    name: Push smoke-test image
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: build-image
-    runs-on: ubuntu-latest
-    environment: development
-
-    steps:
-      - name: Push Docker image
-        uses: govuk-one-login/github-actions/aws/ecr/build-docker-image@b5f4f92a0692bf297b08c43745e545e45631f0ee
-        with:
-          immutable-tags: false
-          image-version: ${{ github.sha }}
-          aws-role-arn: ${{ vars.DEPLOYMENT_ROLE_ARN }}
-          repository: ${{ vars.SMOKE_TESTS_IMAGE_REPOSITORY }}
-          dockerfile: test-image/Dockerfile
-          build-path: test-image
-          image-tags: |
-            ${{ github.sha }}
-            latest
