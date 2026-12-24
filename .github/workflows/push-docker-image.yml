@@ -22,8 +22,8 @@ jobs:
         run: |
           docker build \
             -t dl-check-smoke-tests:test \
-            -f test-image/Dockerfile \
-            test-image
+            -f tests/smoke/Dockerfile \
+            .
 
       - name: Verify required configuration
         run: |
